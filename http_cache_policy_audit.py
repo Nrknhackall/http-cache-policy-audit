@@ -7,8 +7,16 @@ from email.utils import parsedate_to_datetime
 from pathlib import Path
 
 def split_directives(value: str) -> list[str]:
-    parts, current, quoted = [], [], False
+    parts, current, quoted, escaped = [], [], False, False
     for char in value:
+        if quoted and escaped:
+            current.append(char)
+            escaped = False
+            continue
+        if quoted and char == "\\":
+            current.append(char)
+            escaped = True
+            continue
         if char == '"': quoted = not quoted
         if char == ',' and not quoted:
             parts.append(''.join(current).strip()); current = []

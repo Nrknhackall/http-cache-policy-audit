@@ -12,6 +12,9 @@ class CacheTests(unittest.TestCase):
         self.assertEqual(summarize("Cache-Control: max-age=10, s-maxage=20")["sharedMaxAgeSeconds"], 20)
     def test_quoted_comma(self):
         self.assertEqual(split_directives('foo="a,b", max-age=5'), ['foo="a,b"', 'max-age=5'])
+    def test_escaped_quote_does_not_end_quoted_comma(self):
+        value = r'foo="a\",b", max-age=5'
+        self.assertEqual(split_directives(value), [r'foo="a\",b"', 'max-age=5'])
     def test_duplicate_directive(self):
         self.assertEqual(summarize("Cache-Control: max-age=1, max-age=2")["duplicateDirectives"], ["max-age"])
     def test_invalid_header_line(self):
