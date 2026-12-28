@@ -31,7 +31,12 @@ def parse_headers(text: str) -> dict[str, str]:
         if not line.strip() or line.lstrip().startswith(("#", "//")): continue
         if ":" not in line: raise ValueError(f"header line missing colon: {line}")
         name, value = line.split(":", 1)
-        key = name.strip().casefold()
+        if not name or any(
+            not char.isascii() or not (char.isalnum() or char in "!#$%&'*+-.^_`|~")
+            for char in name
+        ):
+            raise ValueError(f"invalid HTTP field name: {name!r}")
+        key = name.casefold()
         if key in headers: headers[key] += ", " + value.strip()
         else: headers[key] = value.strip()
     return headers
