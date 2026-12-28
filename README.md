@@ -6,6 +6,8 @@ Read saved HTTP response header lines and summarize `Cache-Control`, `Expires`, 
 
 CRLF, LF, and CR delimit header lines. Other Unicode separators stay within field values and are not treated as additional headers.
 
+Field names must use the HTTP token syntax (ASCII letters, digits, and token punctuation); whitespace, an empty name, or non-ASCII characters before the colon are rejected.
+
 ```powershell
 python http_cache_policy_audit.py response-headers.txt
 ```

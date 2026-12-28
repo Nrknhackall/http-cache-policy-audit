@@ -31,6 +31,20 @@ class CacheTests(unittest.TestCase):
         self.assertEqual(summarize("Cache-Control: max-age=1, max-age=2")["duplicateDirectives"], ["max-age"])
     def test_invalid_header_line(self):
         with self.assertRaises(ValueError): summarize("not a header")
+    def test_field_name_must_be_an_http_token(self):
+        for line in (
+            ": value",
+            "Cache Control: value",
+            "Cache-Control : value",
+            "X-Ünicode: value",
+        ):
+            with self.subTest(line=line), self.assertRaises(ValueError):
+                summarize(line)
+        self.assertEqual(summarize("Cache-Control: max-age=5")["sharedMaxAgeSeconds"], 5)
+        self.assertEqual(
+            summarize("X!#$%&'*+-.^_`|~: okay\nCache-Control: max-age=7")["sharedMaxAgeSeconds"],
+            7,
+        )
     def test_valid_expires(self):
         self.assertTrue(summarize("Expires: Wed, 21 Oct 2015 07:28:00 GMT")["expiresIso"].startswith("2015-10-21"))
     def test_unicode_line_separator_stays_in_header_value(self):
