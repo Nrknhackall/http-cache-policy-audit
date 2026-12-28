@@ -2,6 +2,7 @@
 from __future__ import annotations
 import argparse
 import json
+import re
 import sys
 from email.utils import parsedate_to_datetime
 from pathlib import Path
@@ -26,7 +27,7 @@ def split_directives(value: str) -> list[str]:
 
 def parse_headers(text: str) -> dict[str, str]:
     headers: dict[str, str] = {}
-    for line in text.splitlines():
+    for line in re.split(r"\r\n|\r|\n", text):
         if not line.strip() or line.lstrip().startswith(("#", "//")): continue
         if ":" not in line: raise ValueError(f"header line missing colon: {line}")
         name, value = line.split(":", 1)

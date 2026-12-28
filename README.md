@@ -2,6 +2,8 @@
 
 Read saved HTTP response header lines and summarize `Cache-Control`, `Expires`, `Vary`, `ETag`, and `Last-Modified` metadata. It performs no requests and does not predict browser/proxy behavior beyond the listed directive facts.
 
+CRLF, LF, and CR delimit header lines. Other Unicode separators stay within field values and are not treated as additional headers.
+
 ```powershell
 python http_cache_policy_audit.py response-headers.txt
 ```

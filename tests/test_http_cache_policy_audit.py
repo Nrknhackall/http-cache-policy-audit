@@ -1,5 +1,5 @@
 import unittest
-from http_cache_policy_audit import split_directives, summarize
+from http_cache_policy_audit import parse_headers, split_directives, summarize
 
 class CacheTests(unittest.TestCase):
     def test_restrictions_and_max_age(self):
@@ -21,5 +21,10 @@ class CacheTests(unittest.TestCase):
         with self.assertRaises(ValueError): summarize("not a header")
     def test_valid_expires(self):
         self.assertTrue(summarize("Expires: Wed, 21 Oct 2015 07:28:00 GMT")["expiresIso"].startswith("2015-10-21"))
+    def test_unicode_line_separator_stays_in_header_value(self):
+        text = "Cache-Control: max-age=60" + chr(0x2028) + "Cache-Control: no-store"
+        headers = parse_headers(text)
+        self.assertEqual(headers["cache-control"], "max-age=60" + chr(0x2028) + "Cache-Control: no-store")
+        self.assertFalse(summarize(text)["noStore"])
 
 if __name__ == "__main__": unittest.main()
