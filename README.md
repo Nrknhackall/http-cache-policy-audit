@@ -2,6 +2,8 @@
 
 Read saved HTTP response header lines and summarize `Cache-Control`, `Expires`, `Vary`, `ETag`, and `Last-Modified` metadata. It performs no requests and does not predict browser/proxy behavior beyond the listed directive facts.
 
+`sharedMaxAgeSeconds` is populated only when the selected `s-maxage` or `max-age` value uses the HTTP `delta-seconds` form (ASCII digits). The original directive value is preserved in `directives` when it is not numeric in that form.
+
 CRLF, LF, and CR delimit header lines. Other Unicode separators stay within field values and are not treated as additional headers.
 
 ```powershell

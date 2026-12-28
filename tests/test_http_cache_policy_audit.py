@@ -10,6 +10,18 @@ class CacheTests(unittest.TestCase):
         self.assertEqual(result["vary"], "Accept-Encoding")
     def test_s_maxage_precedence(self):
         self.assertEqual(summarize("Cache-Control: max-age=10, s-maxage=20")["sharedMaxAgeSeconds"], 20)
+    def test_delta_seconds_requires_ascii_digits(self):
+        for value in ("-5", "+5", "1_000", "١٠"):
+            with self.subTest(value=value):
+                result = summarize(f"Cache-Control: max-age={value}")
+                self.assertIsNone(result["sharedMaxAgeSeconds"])
+                self.assertEqual(result["directives"]["max-age"], [value])
+        for value, expected in (("0", 0), ("005", 5), ("60", 60)):
+            with self.subTest(value=value):
+                self.assertEqual(
+                    summarize(f"Cache-Control: max-age={value}")["sharedMaxAgeSeconds"],
+                    expected,
+                )
     def test_quoted_comma(self):
         self.assertEqual(split_directives('foo="a,b", max-age=5'), ['foo="a,b"', 'max-age=5'])
     def test_escaped_quote_does_not_end_quoted_comma(self):

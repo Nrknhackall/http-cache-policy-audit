@@ -43,8 +43,10 @@ def summarize(text: str) -> dict[str, object]:
         name, sep, value = item.partition("=")
         directives.setdefault(name.strip().casefold(), []).append(value.strip().strip('"') if sep else None)
     max_age = directives.get("s-maxage", directives.get("max-age", [None]))[-1]
-    try: seconds = int(max_age) if max_age is not None else None
-    except ValueError: seconds = None
+    seconds = None
+    if max_age is not None and max_age.isascii() and max_age.isdecimal():
+        try: seconds = int(max_age)
+        except ValueError: pass
     expires = headers.get("expires")
     expires_iso = None
     if expires:
